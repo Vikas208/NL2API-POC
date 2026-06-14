@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BI Assistant</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f7f6f2;
+      color: #1a1a1a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 12px 24px;
+      background: #fff;
+      border-bottom: 1px solid #e8e6df;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 15px; font-weight: 500; }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4caf50;
+      margin-left: auto;
+      transition: background .3s;
+    }
+    .dot.thinking { background: #f59e0b; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.35} }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── Row (avatar + bubble) ── */
+    .row {
+      display: flex;
+      gap: 12px;
+      padding: 4px 24px;
+      align-items: flex-start;
+    }
+    .row.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 500;
+      margin-top: 2px;
+    }
+    .avatar.ai  { background: #1a1a1a; color: #fff; }
+    .avatar.usr { background: #e8e6df; color: #555; }
+
+    /* ── Bubble ── */
+    .bubble {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .row.user .bubble { align-items: flex-end; }
+
+    .bubble-text {
+      background: #fff;
+      border: 1px solid #e8e6df;
+      border-radius: 2px 14px 14px 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #1a1a1a;
+    }
+    .row.user .bubble-text {
+      background: #1a1a1a;
+      color: #f7f6f2;
+      border-color: #1a1a1a;
+      border-radius: 14px 2px 14px 14px;
+    }
+
+    /* markdown inside bubble */
+    .bubble-text p { margin: 0 0 6px; }
+    .bubble-text p:last-child { margin-bottom: 0; }
+    .bubble-text strong { font-weight: 500; }
+    .bubble-text code {
+      font-family: monospace; font-size: 12px;
+      background: #f0ede6; padding: 1px 5px; border-radius: 3px;
+    }
+    .bubble-text ul, .bubble-text ol { padding-left: 18px; margin: 6px 0; }
+    .bubble-text li { margin: 3px 0; }
+    .bubble-text table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+    .bubble-text th { background: #f5f4f0; padding: 6px 10px; text-align: left; font-weight: 500; border: 1px solid #e8e6df; }
+    .bubble-text td { padding: 6px 10px; border: 1px solid #e8e6df; }
+    .bubble-text tr:nth-child(even) td { background: #fafaf8; }
+
+    /* blinking cursor */
+    .cursor {
+      display: inline-block; width: 2px; height: 13px;
+      background: #888; margin-left: 2px; vertical-align: middle;
+      animation: blink .65s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+
+    /* ── Thinking block ── */
+    .thinking-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #888;
+      padding: 6px 0 2px;
+    }
+    .thinking-spinner {
+      width: 14px; height: 14px;
+      border: 1.5px solid #ddd;
+      border-top-color: #888;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Tool call block ── */
+    .tool-block {
+      border: 1px solid #e8e6df;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 12px;
+      background: #fafaf8;
+    }
+    .tool-block-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      user-select: none;
+      background: #f5f4f0;
+      border-bottom: 1px solid #e8e6df;
+    }
+    .tool-block-header:hover { background: #edeae3; }
+
+    .tool-icon {
+      width: 18px; height: 18px;
+      border-radius: 4px;
+      background: #1a1a1a;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tool-icon svg { width: 11px; height: 11px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .tool-name-label { font-weight: 500; font-family: monospace; color: #1a1a1a; font-size: 11px; }
+    .tool-status-label { font-size: 11px; color: #888; }
+
+    .tool-badge {
+      margin-left: auto;
+      font-size: 10px; font-weight: 500;
+      padding: 2px 7px; border-radius: 10px;
+    }
+    .tool-badge.running  { background: #fef3c7; color: #92400e; }
+    .tool-badge.done     { background: #d1fae5; color: #065f46; }
+    .tool-badge.error    { background: #fee2e2; color: #991b1b; }
+
+    .tool-chevron {
+      width: 14px; height: 14px;
+      stroke: #888; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+    .tool-block.open .tool-chevron { transform: rotate(180deg); }
+
+    .tool-block-body {
+      display: none;
+      padding: 10px 12px;
+      display: none;
+    }
+    .tool-block.open .tool-block-body { display: block; }
+
+    .tool-section { margin-bottom: 8px; }
+    .tool-section:last-child { margin-bottom: 0; }
+    .tool-section-title {
+      font-size: 10px; font-weight: 500; color: #aaa;
+      text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+    .tool-pre {
+      font-family: monospace; font-size: 11px;
+      background: #f0ede6; color: #333;
+      padding: 8px 10px; border-radius: 5px;
+      white-space: pre-wrap; word-break: break-all;
+      max-height: 180px; overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    /* ── Suggestions ── */
+    .suggestions {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 0 66px 20px;
+    }
+    .suggestion {
+      font-size: 12px; color: #555;
+      padding: 6px 13px;
+      border: 1px solid #e8e6df;
+      border-radius: 20px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .suggestion:hover { border-color: #aaa; color: #1a1a1a; }
+
+    /* ── Input ── */
+    .input-wrap {
+      padding: 14px 24px 18px;
+      background: #fff;
+      border-top: 1px solid #e8e6df;
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    textarea {
+      flex: 1; resize: none;
+      border: 1px solid #e8e6df; border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px; font-family: inherit;
+      background: #f7f6f2; color: #1a1a1a;
+      line-height: 1.5; max-height: 120px;
+      outline: none; transition: border-color .15s;
+    }
+    textarea:focus { border-color: #bbb; background: #fff; }
+    textarea::placeholder { color: #bbb; }
+    button#send {
+      padding: 10px 20px;
+      background: #1a1a1a; color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 14px; cursor: pointer;
+      transition: opacity .15s;
+      white-space: nowrap;
+    }
+    button#send:disabled { opacity: .35; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>BI Assistant</h1>
+  <div class="dot" id="dot"></div>
+</header>
+
+<div class="messages" id="messages">
+  <div class="row">
+    <div class="avatar ai">AI</div>
+    <div class="bubble">
+      <div class="bubble-text">
+        Hey! Ask me anything about your business — revenue, employees, or marketing performance.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="suggestions" id="suggestions">
+  <button class="suggestion">What was our total revenue this year?</button>
+  <button class="suggestion">Show headcount by department</button>
+  <button class="suggestion">Marketing spend and cost per click</button>
+  <button class="suggestion">Paid vs unpaid invoices breakdown</button>
+</div>
+
+<div class="input-wrap">
+  <textarea id="input" rows="1" placeholder="Ask about your business data..."></textarea>
+  <button id="send">Send</button>
+</div>
+
+<script type="module">
+
+const sessionId  = `s-${Date.now()}`;
+let   streaming  = false;
+
+const messagesEl  = document.getElementById('messages');
+const inputEl     = document.getElementById('input');
+const sendBtn     = document.getElementById('send');
+const dot         = document.getElementById('dot');
+const suggestionsEl = document.getElementById('suggestions');
+
+// ── Utils ──────────────────────────────────────────────────────────────────
+
+function setThinking(val) {
+  streaming = val;
+  sendBtn.disabled = val;
+  dot.className = `dot${val ? ' thinking' : ''}`;
+}
+
+function scrollBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function renderMarkdown(raw) {
+  let t = raw
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+
+  const lines = t.split('\n');
+  const out = [];
+  let inTable = false;
+  let inList  = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+
+    if (l.startsWith('|') && l.endsWith('|')) {
+      if (!inList && inList) { out.push('</ul>'); inList = false; }
+      if (!inTable) { out.push('<table>'); inTable = true;
+        const cols = l.slice(1,-1).split('|').map(c=>`<th>${c.trim()}</th>`).join('');
+        out.push(`<tr>${cols}</tr>`); i++; continue;
+      }
+      const cols = l.slice(1,-1).split('|').map(c=>`<td>${c.trim()}</td>`).join('');
+      out.push(`<tr>${cols}</tr>`); continue;
+    }
+    if (inTable) { out.push('</table>'); inTable = false; }
+
+    if (l.startsWith('- ') || l.startsWith('* ')) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push(`<li>${l.slice(2)}</li>`); continue;
+    }
+    if (inList) { out.push('</ul>'); inList = false; }
+
+    if (l === '') continue;
+    out.push(`<p>${l}</p>`);
+  }
+  if (inTable) out.push('</table>');
+  if (inList)  out.push('</ul>');
+  return out.join('');
+}
+
+// ── Row builder ────────────────────────────────────────────────────────────
+
+function makeRow(who) {
+  const row    = document.createElement('div');
+  row.className = `row ${who === 'user' ? 'user' : ''}`;
+
+  const av     = document.createElement('div');
+  av.className  = `avatar ${who === 'user' ? 'usr' : 'ai'}`;
+  av.textContent = who === 'user' ? 'You' : 'AI';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  row.appendChild(av);
+  row.appendChild(bubble);
+  messagesEl.appendChild(row);
+  return bubble;
+}
+
+function addUserMessage(text) {
+  const bubble = makeRow('user');
+  const bt = document.createElement('div');
+  bt.className = 'bubble-text';
+  bt.textContent = text;
+  bubble.appendChild(bt);
+  scrollBottom();
+}
+
+// ── Thinking indicator ─────────────────────────────────────────────────────
+
+function addThinkingBlock(bubble, label) {
+  const el = document.createElement('div');
+  el.className = 'thinking-block';
+  el.innerHTML = `<div class="thinking-spinner"></div><span>${label}</span>`;
+  bubble.appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function removeThinkingBlock(el) {
+  el?.remove();
+}
+
+// ── Tool call block ────────────────────────────────────────────────────────
+
+const toolSVG = `<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+const chevronSVG = `<svg class="tool-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+function addToolBlock(bubble, toolName) {
+  const block = document.createElement('div');
+  block.className = 'tool-block';
+  block.innerHTML = `
+    <div class="tool-block-header">
+      <div class="tool-icon">${toolSVG}</div>
+      <span class="tool-name-label">${toolName}</span>
+      <span class="tool-status-label">running...</span>
+      <span class="tool-badge running">running</span>
+      ${chevronSVG}
+    </div>
+    <div class="tool-block-body">
+      <div class="tool-section args-section">
+        <div class="tool-section-title">Arguments</div>
+        <pre class="tool-pre args-pre"></pre>
+      </div>
+      <div class="tool-section result-section" style="display:none">
+        <div class="tool-section-title">Result</div>
+        <pre class="tool-pre result-pre"></pre>
+      </div>
+    </div>
+  `;
+
+  const header = block.querySelector('.tool-block-header');
+  header.addEventListener('click', () => block.classList.toggle('open'));
+
+  bubble.appendChild(block);
+  scrollBottom();
+  return block;
+}
+
+function setToolArgs(block, args) {
+  block.querySelector('.args-pre').textContent = JSON.stringify(args, null, 2);
+  block.classList.add('open');
+}
+
+function setToolResult(block, result) {
+  const isErr = !!result?.error;
+  block.querySelector('.tool-badge').textContent = isErr ? 'error' : 'done';
+  block.querySelector('.tool-badge').className   = `tool-badge ${isErr ? 'error' : 'done'}`;
+  block.querySelector('.tool-status-label').textContent = isErr ? 'failed' : 'completed';
+
+  const resSection = block.querySelector('.result-section');
+  resSection.style.display = 'block';
+  block.querySelector('.result-pre').textContent = JSON.stringify(result, null, 2);
+  scrollBottom();
+}
+
+// ── Answer bubble ──────────────────────────────────────────────────────────
+
+function addAnswerBubble(bubble) {
+  const bt = document.createElement('div');
+  bt.className = 'bubble-text';
+
+  const content = document.createElement('span');
+  const cursor  = document.createElement('span');
+  cursor.className = 'cursor';
+
+  bt.appendChild(content);
+  bt.appendChild(cursor);
+  bubble.appendChild(bt);
+  scrollBottom();
+  return { bt, content, cursor };
+}
+
+function finalizeAnswer(bt, content, cursor, fullText) {
+  cursor.remove();
+  content.innerHTML = renderMarkdown(fullText);
+  scrollBottom();
+}
+
+// ── SSE chat ───────────────────────────────────────────────────────────────
+
+async function sendMessage(text) {
+  if (!text.trim() || streaming) return;
+
+  setThinking(true);
+  addUserMessage(text);
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  suggestionsEl.style.display = 'none';
+
+  const bubble     = makeRow('ai');
+  let   thinkingEl = addThinkingBlock(bubble, 'Thinking...');
+  let   fullText   = '';
+  let   answerEl   = null;
+
+  // map tool name → block element (most recent call per tool)
+  const activeToolBlocks = new Map();
+
+  const url = `/chat/stream?${new URLSearchParams({ message: text, session_id: sessionId })}`;
+  const es  = new EventSource(url);
+
+  es.addEventListener('status', (e) => {
+    const { message: msg } = JSON.parse(e.data);
+    if (thinkingEl) thinkingEl.querySelector('span').textContent = msg;
+  });
+
+  es.addEventListener('tool_call', (e) => {
+    const { tool, args } = JSON.parse(e.data);
+    removeThinkingBlock(thinkingEl);
+    thinkingEl = null;
+
+    const block = addToolBlock(bubble, tool);
+    setToolArgs(block, args);
+    activeToolBlocks.set(tool, block);
+
+    // Add a new thinking block after the tool block
+    thinkingEl = addThinkingBlock(bubble, `Running ${tool}...`);
+  });
+
+  es.addEventListener('tool_result', (e) => {
+    const { tool, result } = JSON.parse(e.data);
+    const block = activeToolBlocks.get(tool);
+    if (block) setToolResult(block, result);
+    activeToolBlocks.delete(tool);
+
+    removeThinkingBlock(thinkingEl);
+    thinkingEl = addThinkingBlock(bubble, 'Writing answer...');
+  });
+
+  es.addEventListener('token', (e) => {
+    const { text: token } = JSON.parse(e.data);
+
+    if (!answerEl) {
+      removeThinkingBlock(thinkingEl);
+      thinkingEl = null;
+      answerEl = addAnswerBubble(bubble);
+    }
+
+    fullText += token;
+    answerEl.content.textContent = fullText;
+    scrollBottom();
+  });
+
+  es.addEventListener('done', () => {
+    es.close();
+    removeThinkingBlock(thinkingEl);
+    if (answerEl) finalizeAnswer(answerEl.bt, answerEl.content, answerEl.cursor, fullText);
+    setThinking(false);
+  });
+
+  es.addEventListener('error', (e) => {
+    es.close();
+    removeThinkingBlock(thinkingEl);
+    const bt = document.createElement('div');
+    bt.className = 'bubble-text';
+    try {
+      const { message: msg } = JSON.parse(e.data);
+      bt.textContent = `Error: ${msg}`;
+    } catch {
+      bt.textContent = 'Something went wrong. Please try again.';
+    }
+    bubble.appendChild(bt);
+    setThinking(false);
+    scrollBottom();
+  });
+
+  es.onerror = () => {
+    if (es.readyState === EventSource.CLOSED) return;
+    es.close();
+    removeThinkingBlock(thinkingEl);
+    const bt = document.createElement('div');
+    bt.className = 'bubble-text';
+    bt.textContent = 'Connection lost. Please try again.';
+    bubble.appendChild(bt);
+    setThinking(false);
+    scrollBottom();
+  };
+}
+
+// ── Input events ───────────────────────────────────────────────────────────
+
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = `${Math.min(inputEl.scrollHeight, 120)}px`;
+});
+
+inputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage(inputEl.value);
+  }
+});
+
+sendBtn.addEventListener('click', () => sendMessage(inputEl.value));
+
+document.querySelectorAll('.suggestion').forEach(btn => {
+  btn.addEventListener('click', () => sendMessage(btn.textContent.trim()));
+});
+
+</script>
+</body>
+</html>

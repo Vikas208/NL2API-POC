@@ -1,0 +1,88 @@
+{
+  "workers": [
+    {
+      "Worker_ID": "wd-001",
+      "Legal_Name": "Sarah Mitchell",
+      "Email_Address": "s.mitchell@company.com",
+      "Department": "Engineering",
+      "Business_Title": "Senior Software Engineer",
+      "Worker_Type": "Employee",
+      "Active": true,
+      "Hire_Date": "2022-03-15",
+      "Annual_Salary": 120000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-002",
+      "Legal_Name": "James Okafor",
+      "Email_Address": "j.okafor@company.com",
+      "Department": "Engineering",
+      "Business_Title": "Frontend Developer",
+      "Worker_Type": "Employee",
+      "Active": true,
+      "Hire_Date": "2023-01-09",
+      "Annual_Salary": 95000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-003",
+      "Legal_Name": "Priya Nair",
+      "Email_Address": "p.nair@company.com",
+      "Department": "Product",
+      "Business_Title": "Product Manager",
+      "Worker_Type": "Employee",
+      "Active": true,
+      "Hire_Date": "2021-07-20",
+      "Annual_Salary": 110000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-004",
+      "Legal_Name": "Tom Richards",
+      "Email_Address": "t.richards@company.com",
+      "Department": "Sales",
+      "Business_Title": "Account Executive",
+      "Worker_Type": "Employee",
+      "Active": true,
+      "Hire_Date": "2023-06-01",
+      "Annual_Salary": 85000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-005",
+      "Legal_Name": "Linda Zhao",
+      "Email_Address": "l.zhao@company.com",
+      "Department": "Finance",
+      "Business_Title": "Financial Analyst",
+      "Worker_Type": "Employee",
+      "Active": true,
+      "Hire_Date": "2020-11-30",
+      "Annual_Salary": 90000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-006",
+      "Legal_Name": "Marcus Webb",
+      "Email_Address": "m.webb@company.com",
+      "Department": "Engineering",
+      "Business_Title": "DevOps Engineer",
+      "Worker_Type": "Contractor",
+      "Active": true,
+      "Hire_Date": "2024-01-15",
+      "Annual_Salary": 130000,
+      "Currency": "USD"
+    },
+    {
+      "Worker_ID": "wd-007",
+      "Legal_Name": "Aisha Patel",
+      "Email_Address": "a.patel@company.com",
+      "Department": "Marketing",
+      "Business_Title": "Marketing Manager",
+      "Worker_Type": "Employee",
+      "Active": false,
+      "Hire_Date": "2021-04-12",
+      "Annual_Salary": 88000,
+      "Currency": "USD"
+    }
+  ]
+}

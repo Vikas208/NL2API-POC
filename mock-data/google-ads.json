@@ -1,0 +1,58 @@
+{
+  "reports": [
+    {
+      "date": "2025-01-15",
+      "campaign_type": "SEARCH",
+      "impressions": 12400,
+      "clicks": 620,
+      "cost_micros": 1550000000,
+      "conversions": 18,
+      "currency_code": "USD"
+    },
+    {
+      "date": "2025-01-15",
+      "campaign_type": "DISPLAY",
+      "impressions": 48000,
+      "clicks": 240,
+      "cost_micros": 480000000,
+      "conversions": 4,
+      "currency_code": "USD"
+    },
+    {
+      "date": "2025-02-15",
+      "campaign_type": "SEARCH",
+      "impressions": 14800,
+      "clicks": 740,
+      "cost_micros": 1850000000,
+      "conversions": 24,
+      "currency_code": "USD"
+    },
+    {
+      "date": "2025-02-15",
+      "campaign_type": "DISPLAY",
+      "impressions": 52000,
+      "clicks": 312,
+      "cost_micros": 624000000,
+      "conversions": 6,
+      "currency_code": "USD"
+    },
+    {
+      "date": "2025-03-15",
+      "campaign_type": "SEARCH",
+      "impressions": 16200,
+      "clicks": 810,
+      "cost_micros": 2025000000,
+      "conversions": 29,
+      "currency_code": "USD"
+    },
+    {
+      "date": "2025-03-15",
+      "campaign_type": "DISPLAY",
+      "impressions": 61000,
+      "clicks": 427,
+      "cost_micros": 854000000,
+      "conversions": 9,
+      "currency_code": "USD"
+    }
+  ]
+}

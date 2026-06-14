@@ -1,0 +1,106 @@
+{
+  "invoices": [
+    {
+      "InvoiceID": "xero-inv-001",
+      "InvoiceNumber": "INV-0001",
+      "Status": "PAID",
+      "AmountDue": "0.00",
+      "AmountPaid": "4500.00",
+      "SubTotal": "4090.91",
+      "TotalTax": "409.09",
+      "CurrencyCode": "USD",
+      "DateString": "2025-01-05T00:00:00",
+      "DueDateString": "2025-02-05T00:00:00",
+      "FullyPaidOnDate": "2025-01-28T00:00:00",
+      "Contact": {
+        "Name": "Acme Corp",
+        "EmailAddress": "billing@acme.com"
+      }
+    },
+    {
+      "InvoiceID": "xero-inv-002",
+      "InvoiceNumber": "INV-0002",
+      "Status": "AUTHORISED",
+      "AmountDue": "8200.00",
+      "AmountPaid": "0.00",
+      "SubTotal": "7454.55",
+      "TotalTax": "745.45",
+      "CurrencyCode": "USD",
+      "DateString": "2025-01-12T00:00:00",
+      "DueDateString": "2025-02-12T00:00:00",
+      "FullyPaidOnDate": null,
+      "Contact": {
+        "Name": "Globex Industries",
+        "EmailAddress": "ap@globex.com"
+      }
+    },
+    {
+      "InvoiceID": "xero-inv-003",
+      "InvoiceNumber": "INV-0003",
+      "Status": "PAID",
+      "AmountDue": "0.00",
+      "AmountPaid": "12750.00",
+      "SubTotal": "11590.91",
+      "TotalTax": "1159.09",
+      "CurrencyCode": "USD",
+      "DateString": "2025-02-01T00:00:00",
+      "DueDateString": "2025-03-01T00:00:00",
+      "FullyPaidOnDate": "2025-02-20T00:00:00",
+      "Contact": {
+        "Name": "Initech LLC",
+        "EmailAddress": "finance@initech.com"
+      }
+    },
+    {
+      "InvoiceID": "xero-inv-004",
+      "InvoiceNumber": "INV-0004",
+      "Status": "PAID",
+      "AmountDue": "0.00",
+      "AmountPaid": "3300.00",
+      "SubTotal": "3000.00",
+      "TotalTax": "300.00",
+      "CurrencyCode": "USD",
+      "DateString": "2025-02-14T00:00:00",
+      "DueDateString": "2025-03-14T00:00:00",
+      "FullyPaidOnDate": "2025-03-01T00:00:00",
+      "Contact": {
+        "Name": "Umbrella Co",
+        "EmailAddress": "accounts@umbrella.com"
+      }
+    },
+    {
+      "InvoiceID": "xero-inv-005",
+      "InvoiceNumber": "INV-0005",
+      "Status": "VOIDED",
+      "AmountDue": "0.00",
+      "AmountPaid": "0.00",
+      "SubTotal": "1500.00",
+      "TotalTax": "150.00",
+      "CurrencyCode": "USD",
+      "DateString": "2025-03-01T00:00:00",
+      "DueDateString": "2025-04-01T00:00:00",
+      "FullyPaidOnDate": null,
+      "Contact": {
+        "Name": "Vandelay Industries",
+        "EmailAddress": "art@vandelay.com"
+      }
+    },
+    {
+      "InvoiceID": "xero-inv-006",
+      "InvoiceNumber": "INV-0006",
+      "Status": "AUTHORISED",
+      "AmountDue": "6800.00",
+      "AmountPaid": "0.00",
+      "SubTotal": "6181.82",
+      "TotalTax": "618.18",
+      "CurrencyCode": "USD",
+      "DateString": "2025-03-10T00:00:00",
+      "DueDateString": "2025-04-10T00:00:00",
+      "FullyPaidOnDate": null,
+      "Contact": {
+        "Name": "Acme Corp",
+        "EmailAddress": "billing@acme.com"
+      }
+    }
+  ]
+}
